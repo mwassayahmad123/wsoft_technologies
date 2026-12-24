@@ -26,10 +26,12 @@ function renderInline(text: string) {
     }
     const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!match) return part;
+    const external = /^https?:/.test(match[2]);
     return (
       <Link
         key={i}
         href={match[2]}
+        {...(external && { target: "_blank", rel: "noopener noreferrer" })}
         className="font-semibold text-blue-600 underline decoration-blue-300 decoration-2 underline-offset-4 transition-colors hover:text-blue-800 hover:decoration-blue-600"
       >
         {match[1]}
@@ -89,6 +91,26 @@ function renderBlock(block: BlogBlock, i: number) {
           </tbody>
         </table>
       </div>
+    );
+  }
+  if ("image" in block) {
+    return (
+      <Image
+        key={i}
+        src={block.image.src}
+        alt={block.image.alt}
+        width={block.image.width}
+        height={block.image.height}
+        sizes="(min-width: 768px) 768px, 100vw"
+        className="w-full rounded-xl border border-slate-200"
+      />
+    );
+  }
+  if ("code" in block) {
+    return (
+      <pre key={i} className="overflow-x-auto rounded-xl bg-slate-900 p-5 text-sm leading-relaxed text-slate-100">
+        <code>{block.code}</code>
+      </pre>
     );
   }
   return (
